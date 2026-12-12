@@ -4,38 +4,61 @@ const express = require("express");
 const app = express();
 app.use(express.json());
 
-// The temporerary in-memory storage for the notes
+// The temporary in-memory storage for the notes
 let notes = [
-  { id: 1, subject: "Note 1", text: "Hello world!" },
-  { id: 2, subject: "Fun Ideas", text: "Brainstorm a spontaneous adventure and add plenty of snacks!" }
+  { id: 1, subject: "Welcome Note", text: "Welcome! Capture and organize important thoughts." },
+  { id: 2, subject: "Fun Ideas", text: "Brainstorm spontaneous adventures and bring plenty of snacks!" },
+  { id: 3, subject: "Shopping List", text: "Buy groceries and other essentials." },
+  { id: 4, subject: "Meeting Notes", text: "Review project goals and discuss next steps." },
+  { id: 5, subject: "Reminder", text: "Call the dentist and schedule an appointment." }
 ];
 
-// Get all notes
-app.get("/notes", (req, res) => {
+// Fetch all notes
+app.get("/notes", (_req, res) => {
   res.status(200).json(notes);
 });
 
-// Get one note
-app.get("/notes/:id", (req, res) => {
-  const id = Number(req.params.id); // ID parameter is converted to a number to match the notes array's numeric IDs.
-  const note = notes.find((item) => item.id === id); // Find the note with the matching ID.
+const isValidNoteID = (value) => {
+  const noteID = Number(value);
+  return Number.isInteger(noteID) && noteID > 0 ? noteID : null;
+};
 
-  if (!note) {
+// Fetch one note
+app.get("/notes/:id", (req, res) => {
+  const noteID = isValidNoteID(req.params.id);
+
+  if (noteID === null) {
+    return res.status(400).json({ message: "Invalid or missing note ID" });
+  }
+
+  const matchingNote = notes.find((note) => note.id === noteID);
+  if (!matchingNote) {
     return res.status(404).json({ message: "Note not found" });
   }
 
-  return res.status(200).json(note);
+  return res.status(200).json(matchingNote);
 });
 
-// Create a note
+// Create a new note
 app.post("/notes", (req, res) => {
-  const { subject, text } = req.body; // Destructure the subject and text from the request body.
+  const { subject, text } = req.body || {};
 
-  if (!subject || !text) {
-    return res.status(400).json({ message: "Subject and text are required" });
+  if (subject === undefined || text === undefined) {
+    return res.status(400).json({ message: "Both subject and text fields are required" });
   }
 
-  const newNote = { id: notes.length + 1, subject, text };
+  if (typeof subject !== "string" || typeof text !== "string") {
+    return res.status(400).json({ message: "Both subject and text fields must be strings" });
+  }
+
+  const trimmedSubject = subject.trim();
+  const trimmedText = text.trim();
+
+  if (!trimmedSubject || !trimmedText) {
+    return res.status(400).json({ message: "Subject and text fields cannot be empty" });
+  }
+
+  const newNote = { id: notes.length + 1, subject: trimmedSubject, text: trimmedText };
   notes.push(newNote);
 
   return res.status(201).json(newNote);
@@ -43,36 +66,56 @@ app.post("/notes", (req, res) => {
 
 // Update a note
 app.patch("/notes/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const note = notes.find((item) => item.id === id);
+  const { subject, text } = req.body || {};
+  const noteID = isValidNoteID(req.params.id);
 
-  if (!note) {
+  if (noteID === null) {
+    return res.status(400).json({ message: "Invalid or missing note ID" });
+  }
+
+  const matchingNote = notes.find((note) => note.id === noteID);
+  if (!matchingNote) {
     return res.status(404).json({ message: "Note not found" });
   }
 
-  const { subject, text } = req.body;
+  const hasSubject = subject !== undefined;
+  const hasText = text !== undefined;
 
-  // Reject the request if neither subject nor text is provided
-  if (!subject && !text) {
-    return res.status(400).json({ message: "Subject and text cannot be empty" });
+  if (!hasSubject && !hasText) {
+    return res.status(400).json({ message: "At least one field is required" });
   }
 
-  // Update the note with the new values, only if they are provided in the request body
-  Object.assign(note, { ...(subject !== undefined && { subject }), ...(text !== undefined && { text }) });
+  if ((hasSubject && typeof subject !== "string") || (hasText && typeof text !== "string")) {
+    return res.status(400).json({ message: "Provided fields must be strings" });
+  }
 
-  return res.status(200).json(note);
+  const trimmedSubject = hasSubject ? subject.trim() : undefined;
+  const trimmedText = hasText ? text.trim() : undefined;
+
+  if ((hasSubject && !trimmedSubject) || (hasText && !trimmedText)) {
+    return res.status(400).json({ message: "Provided fields cannot be empty" });
+  }
+
+  if (hasSubject) matchingNote.subject = trimmedSubject;
+  if (hasText) matchingNote.text = trimmedText;
+
+  return res.status(200).json(matchingNote);
 });
 
 // Delete a note
 app.delete("/notes/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const initialLength = notes.length; // count the initial length of the notes array before deletion
+  const noteID = isValidNoteID(req.params.id);
 
-  notes = notes.filter((note) => note.id !== id); // Find and remove the note with the matching ID
+  if (noteID === null) {
+    return res.status(400).json({ message: "Invalid or missing note ID" });
+  }
 
-  if (notes.length === initialLength) {
+  const matchingNote = notes.find((note) => note.id === noteID);
+  if (!matchingNote) {
     return res.status(404).json({ message: "Note not found" });
   }
+
+  notes = notes.filter((note) => note.id !== noteID); // Remove the note with the matching ID
 
   // Reorganize the IDs of the remaining notes to ensure they are sequential after deletion
   notes.forEach((note, index) => {
