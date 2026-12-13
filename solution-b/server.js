@@ -13,22 +13,27 @@ let notes = [
   { id: 5, subject: "Reminder", text: "Call the dentist and schedule an appointment." }
 ];
 
-// Fetch all notes
-app.get("/notes", (_req, res) => {
-  res.status(200).json(notes);
-});
-
 const isValidNoteID = (value) => {
   const noteID = Number(value);
   return Number.isInteger(noteID) && noteID > 0 ? noteID : null;
 };
+
+// Root
+app.get("/", (_req, res) => {
+  res.status(200).send("Note-Api for Group-4B is running");
+});
+
+// Fetch all notes
+app.get("/notes", (_req, res) => {
+  res.status(200).json(notes);
+});
 
 // Fetch one note
 app.get("/notes/:id", (req, res) => {
   const noteID = isValidNoteID(req.params.id);
 
   if (noteID === null) {
-    return res.status(400).json({ message: "Invalid or missing note ID" });
+    return res.status(400).json({ message: "Invalid note ID" });
   }
 
   const matchingNote = notes.find((note) => note.id === noteID);
@@ -70,7 +75,7 @@ app.patch("/notes/:id", (req, res) => {
   const noteID = isValidNoteID(req.params.id);
 
   if (noteID === null) {
-    return res.status(400).json({ message: "Invalid or missing note ID" });
+    return res.status(400).json({ message: "Invalid note ID" });
   }
 
   const matchingNote = notes.find((note) => note.id === noteID);
@@ -82,18 +87,18 @@ app.patch("/notes/:id", (req, res) => {
   const hasText = text !== undefined;
 
   if (!hasSubject && !hasText) {
-    return res.status(400).json({ message: "At least one field is required" });
+    return res.status(400).json({ message: "Either subject or text field is required" });
   }
 
   if ((hasSubject && typeof subject !== "string") || (hasText && typeof text !== "string")) {
-    return res.status(400).json({ message: "Provided fields must be strings" });
+    return res.status(400).json({ message: "Provided field(s) must be strings" });
   }
 
   const trimmedSubject = hasSubject ? subject.trim() : undefined;
   const trimmedText = hasText ? text.trim() : undefined;
 
   if ((hasSubject && !trimmedSubject) || (hasText && !trimmedText)) {
-    return res.status(400).json({ message: "Provided fields cannot be empty" });
+    return res.status(400).json({ message: "Provided field(s) cannot be empty" });
   }
 
   if (hasSubject) matchingNote.subject = trimmedSubject;
@@ -107,7 +112,7 @@ app.delete("/notes/:id", (req, res) => {
   const noteID = isValidNoteID(req.params.id);
 
   if (noteID === null) {
-    return res.status(400).json({ message: "Invalid or missing note ID" });
+    return res.status(400).json({ message: "Invalid note ID" });
   }
 
   const matchingNote = notes.find((note) => note.id === noteID);
@@ -128,15 +133,20 @@ app.delete("/notes/:id", (req, res) => {
 // Handle unexpected server errors
 app.use((error, _req, res, _next) => {
   console.error(error);
+
+  if (error instanceof SyntaxError && error.status === 400) {
+    return res.status(400).json({ message: "Server error: Invalid JSON format" });
+  }
+
   return res.status(500).json({ message: "Server error" });
 });
 
-const PORT = process.env.PORT;
-if (!PORT) {
-  console.log("No .env file containing PORT has been found.");
-  return;
-} else {
-  app.listen(PORT, () => {
+const PORT = process.env.PORT || 3002;
+
+app.listen(PORT, () => {
+  if (!process.env.PORT) {
+    console.log("No .env file found; Running Note-Taking API at fallback port > http://localhost:3002");
+  } else {
     console.log(`Note-Taking API is running at http://localhost:${PORT}`);
-  });
-}
+  }
+});
