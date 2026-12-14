@@ -1,0 +1,16 @@
+{
+  "name": "solution-b",
+  "version": "1.0.0",
+  "description": "An API that allows users to create, retrieve, update, and delete text notes.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
