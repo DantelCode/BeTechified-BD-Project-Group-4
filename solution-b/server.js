@@ -1,152 +1,161 @@
 require("dotenv").config();
+
 const express = require("express");
+const { randomUUID } = require("node:crypto");
 
 const app = express();
+const notes = new Map();
+
 app.use(express.json());
 
-// The temporary in-memory storage for the notes
-let notes = [
-  { id: 1, subject: "Welcome Note", text: "Welcome! Capture and organize important thoughts." },
-  { id: 2, subject: "Fun Ideas", text: "Brainstorm spontaneous adventures and bring plenty of snacks!" },
-  { id: 3, subject: "Shopping List", text: "Buy groceries and other essentials." },
-  { id: 4, subject: "Meeting Notes", text: "Review project goals and discuss next steps." },
-  { id: 5, subject: "Reminder", text: "Call the dentist and schedule an appointment." }
-];
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
 
-const isValidNoteID = (value) => {
-  const noteID = Number(value);
-  return Number.isInteger(noteID) && noteID > 0 ? noteID : null;
-};
+function validateNoteFields(body, { partial = false } = {}) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return "Request body must be a JSON object.";
+  }
 
-// Root
-app.get("/", (_req, res) => {
-  res.status(200).send("Note-Api for Group-4B is running");
+  const allowedFields = ["title", "content"];
+  const fields = Object.keys(body);
+
+  if (fields.some((field) => !allowedFields.includes(field))) {
+    return "Only title and content fields are allowed.";
+  }
+
+  if (partial && fields.length === 0) {
+    return "At least one of title or content must be provided.";
+  }
+
+  if (!partial && !isNonEmptyString(body.content)) {
+    return "Content must be a non-empty string.";
+  }
+
+  if ("title" in body && typeof body.title !== "string") {
+    return "Title must be a string.";
+  }
+
+  if ("content" in body && !isNonEmptyString(body.content)) {
+    return "Content must be a non-empty string.";
+  }
+
+  return null;
+}
+
+app.get("/notes", (req, res) => {
+  res.json(Array.from(notes.values()));
 });
 
-// Fetch all notes
-app.get("/notes", (_req, res) => {
-  res.status(200).json(notes);
-});
+app.get('/', (req, res) => {
+  res.send('Group 4B Notes API is running! Go to /notes');
+ });
 
-// Fetch one note
 app.get("/notes/:id", (req, res) => {
-  const noteID = isValidNoteID(req.params.id);
+  const note = notes.get(req.params.id);
 
-  if (noteID === null) {
-    return res.status(400).json({ message: "Invalid note ID" });
+  if (!note) {
+    return res.status(404).json({ error: "Note not found." });
   }
 
-  const matchingNote = notes.find((note) => note.id === noteID);
-  if (!matchingNote) {
-    return res.status(404).json({ message: "Note not found" });
-  }
-
-  return res.status(200).json(matchingNote);
+  return res.json(note);
 });
 
-// Create a new note
 app.post("/notes", (req, res) => {
-  const { subject, text } = req.body || {};
+  const validationError = validateNoteFields(req.body);
 
-  if (subject === undefined || text === undefined) {
-    return res.status(400).json({ message: "Both subject and text fields are required" });
+  if (validationError) {
+    return res.status(400).json({ error: validationError });
   }
 
-  if (typeof subject !== "string" || typeof text !== "string") {
-    return res.status(400).json({ message: "Both subject and text fields must be strings" });
-  }
+  const now = new Date().toISOString();
+  const note = {
+    id: randomUUID(),
+    title: req.body.title || "",
+    content: req.body.content,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  const trimmedSubject = subject.trim();
-  const trimmedText = text.trim();
-
-  if (!trimmedSubject || !trimmedText) {
-    return res.status(400).json({ message: "Subject and text fields cannot be empty" });
-  }
-
-  const newNote = { id: notes.length + 1, subject: trimmedSubject, text: trimmedText };
-  notes.push(newNote);
-
-  return res.status(201).json(newNote);
+  notes.set(note.id, note);
+  return res.status(201).json(note);
 });
 
-// Update a note
+app.put("/notes/:id", (req, res) => {
+  const existingNote = notes.get(req.params.id);
+
+  if (!existingNote) {
+    return res.status(404).json({ error: "Note not found." });
+  }
+
+  const validationError = validateNoteFields(req.body);
+
+  if (validationError) {
+    return res.status(400).json({ error: validationError });
+  }
+
+  const updatedNote = {
+    ...existingNote,
+    title: req.body.title || "",
+    content: req.body.content,
+    updatedAt: new Date().toISOString(),
+  };
+
+  notes.set(updatedNote.id, updatedNote);
+  return res.json(updatedNote);
+});
+
 app.patch("/notes/:id", (req, res) => {
-  const { subject, text } = req.body || {};
-  const noteID = isValidNoteID(req.params.id);
+  const existingNote = notes.get(req.params.id);
 
-  if (noteID === null) {
-    return res.status(400).json({ message: "Invalid note ID" });
+  if (!existingNote) {
+    return res.status(404).json({ error: "Note not found." });
   }
 
-  const matchingNote = notes.find((note) => note.id === noteID);
-  if (!matchingNote) {
-    return res.status(404).json({ message: "Note not found" });
+  const validationError = validateNoteFields(req.body, { partial: true });
+
+  if (validationError) {
+    return res.status(400).json({ error: validationError });
   }
 
-  const hasSubject = subject !== undefined;
-  const hasText = text !== undefined;
+  const updatedNote = {
+    ...existingNote,
+    ...req.body,
+    updatedAt: new Date().toISOString(),
+  };
 
-  if (!hasSubject && !hasText) {
-    return res.status(400).json({ message: "Either subject or text field is required" });
-  }
-
-  if ((hasSubject && typeof subject !== "string") || (hasText && typeof text !== "string")) {
-    return res.status(400).json({ message: "Provided field(s) must be strings" });
-  }
-
-  const trimmedSubject = hasSubject ? subject.trim() : undefined;
-  const trimmedText = hasText ? text.trim() : undefined;
-
-  if ((hasSubject && !trimmedSubject) || (hasText && !trimmedText)) {
-    return res.status(400).json({ message: "Provided field(s) cannot be empty" });
-  }
-
-  if (hasSubject) matchingNote.subject = trimmedSubject;
-  if (hasText) matchingNote.text = trimmedText;
-
-  return res.status(200).json(matchingNote);
+  notes.set(updatedNote.id, updatedNote);
+  return res.json(updatedNote);
 });
 
-// Delete a note
 app.delete("/notes/:id", (req, res) => {
-  const noteID = isValidNoteID(req.params.id);
-
-  if (noteID === null) {
-    return res.status(400).json({ message: "Invalid note ID" });
+  if (!notes.has(req.params.id)) {
+    return res.status(404).json({ error: "Note not found." });
   }
 
-  const matchingNote = notes.find((note) => note.id === noteID);
-  if (!matchingNote) {
-    return res.status(404).json({ message: "Note not found" });
+  notes.delete(req.params.id);
+  return res.status(204).end();
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
   }
 
-  notes = notes.filter((note) => note.id !== noteID); // Remove the note with the matching ID
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ error: "Request body must contain valid JSON." });
+  }
 
-  // Reorganize the IDs of the remaining notes to ensure they are sequential after deletion
-  notes.forEach((note, index) => {
-    note.id = index + 1;
+  console.error(err);
+  return res.status(500).json({ error: "Internal server error." });
+});
+
+if (require.main === module) {
+  const port = Number(process.env.PORT);
+
+  app.listen(port, () => {
+    console.log(`Notes API listening on port ${port}`);
   });
+}
 
-  return res.status(200).json({ message: "Note deleted successfully" });
-});
-
-// Handle unexpected server errors
-app.use((error, _req, res, _next) => {
-  console.error(error);
-
-  if (error instanceof SyntaxError && error.status === 400) {
-    return res.status(400).json({ message: "Server error: Invalid JSON format" });
-  }
-
-  return res.status(500).json({ message: "Server error" });
-});
-
-const PORT = process.env.PORT || 3002;
-
-app.listen(PORT, () => {
-  if (!process.env.PORT) {
-    console.log("No .env file found; Running Note-Taking API at fallback port > http://localhost:3002");
-  } else {
-    console.log(`Note-Taking API is running at http://localhost:${PORT}`);
-  }
-});
+module.exports = app;

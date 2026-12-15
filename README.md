@@ -20,7 +20,7 @@ Expected Deliverables:
 ---
 
 ### Step 2: Move into your sub-group folder
-Replace 'b' with your sub-group letter
+Replace 'b' with your sub-Group letter
 > cd BeTechified-BD-Project-Group-4/solution-b
 
 ---
