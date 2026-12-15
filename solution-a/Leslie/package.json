@@ -1,15 +1,16 @@
 {
-  "name": "solution-c",
+  "name": "solution-a",
   "version": "1.0.0",
-  "description": "### Note-Taking API An API that allows users to create, retrieve, update, and delete text notes.",
+  "description": "An API that allows users to create, retrieve, update, and delete text notes.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Leslie Afedoh",
   "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0"

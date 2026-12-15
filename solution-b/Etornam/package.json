@@ -2,21 +2,15 @@
   "name": "solution-b",
   "version": "1.0.0",
   "description": "An API that allows users to create, retrieve, update, and delete text notes.",
-  "main": "server.js",
+  "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0"
-  },
-  "devDependencies": {
     "nodemon": "^3.1.14"
   }
 }

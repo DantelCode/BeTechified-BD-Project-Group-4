@@ -1,0 +1,22 @@
+{
+  "name": "note-taking-api",
+  "version": "1.0.0",
+  "description": "A Note-Taking API that allows users to create, retrieve, update, and delete text notes",
+  "main": "server.js",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "keywords": [],
+  "author": "Ezekwenna Chukwunonso - Dantel",
+  "license": "ISC",
+  "type": "commonjs"
+}

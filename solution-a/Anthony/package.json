@@ -1,0 +1,21 @@
+{
+  "name": "betechified-bd-project-group-4b",
+  "version": "1.0.0",
+  "description": "An API that allows users to create, retrieve, update, and delete text notes.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DantelCode/BeTechified-BD-Project-Group-4B.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/DantelCode/BeTechified-BD-Project-Group-4B/issues"
+  },
+  "homepage": "https://github.com/DantelCode/BeTechified-BD-Project-Group-4B#readme"
+}
