@@ -1,79 +1,153 @@
-// ============================================================
-// Note-Taking API - Express.js
-// Starter file: project setup + POST /notes (Member 1)
-// Teammates add their routes where marked below.
-// ============================================================
-
+require("dotenv").config();
 const express = require("express");
-const app = express();
 
-// Middleware: parse JSON request bodies into req.body
+const app = express();
 app.use(express.json());
 
-// In-memory "database" (resets when the server restarts)
+// In-memory store: { id, topic, value }
 let notes = [];
 let nextId = 1;
 
-// ------------------------------------------------------------
-// ROOT  ->  GET /
-// Simple welcome message listing the endpoints
-// ------------------------------------------------------------
+function parseId(rawId) {
+  if (!/^\d+$/.test(rawId)) return null;
+  const id = Number(rawId);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function isNonEmptyString(val) {
+  return typeof val === "string" && val.trim().length > 0;
+}
+
+// Health check
 app.get("/", (req, res) => {
-  res.json({
-    message: "Note-Taking API is running",
-    endpoints: [
-      "POST /notes",
-      "GET /notes",
-      "GET /notes/:id",
-      "PUT /notes/:id",
-      "DELETE /notes/:id",
-    ],
-  });
+  res.status(200).json({ status: "ok", service: "BeTechified Group 4.A Note-Taking API" });
 });
 
-// ------------------------------------------------------------
-// CREATE  ->  POST /notes
-// Body: { "title": "...", "content": "..." }
-// ------------------------------------------------------------
-app.post("/notes", (req, res) => {
-  const { title, content } = req.body;
-
-  // Validation: both fields are required
-  if (!title || !content) {
-    // 400 = Bad Request
-    return res.status(400).json({ error: "title and content are required" });
+// Fetch all notes
+app.get("/notes", (req, res, next) => {
+  try {
+    res.status(200).json(notes);
+  } catch (err) {
+    next(err);
   }
-
-  // Build the new note
-  const note = {
-    id: nextId++,
-    title,
-    content,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  notes.push(note);
-
-  // 201 = Created
-  res.status(201).json(note);
 });
 
-// ============================================================
-// TEAMMATES: add your routes BELOW this line and ABOVE the
-// fallback 404 handler.
-//   Member 2: GET /notes (with ?search=) and GET /notes/:id
-//   Member 3: PUT /notes/:id
-//   Member 4: DELETE /notes/:id
-// ============================================================
+// Fetch one note by ID
+app.get("/notes/:id", (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: "Invalid note ID" });
+    }
 
-// Fallback: any unmatched route returns a JSON 404 (keep this last)
+    const note = notes.find((n) => n.id === id);
+    if (!note) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+
+    res.status(200).json(note);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Create a new note
+app.post("/notes", (req, res, next) => {
+  try {
+    const { topic, value } = req.body || {};
+    if (!isNonEmptyString(topic) || !isNonEmptyString(value)) {
+      return res.status(400).json({ error: "topic and value are required and must not be blank" });
+    }
+
+    const note = {
+      id: nextId++,
+      topic: topic.trim(),
+      value: value.trim(),
+    };
+
+    notes.push(note);
+    res.status(201).json(note);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Update a note
+app.patch("/notes/:id", (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: "Invalid note ID" });
+    }
+
+    const note = notes.find((n) => n.id === id);
+    if (!note) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+
+    const { topic, value } = req.body || {};
+    const hasTopic = topic !== undefined;
+    const hasValue = value !== undefined;
+
+    if (!hasTopic && !hasValue) {
+      return res.status(400).json({ error: "Provide at least one of topic or value" });
+    }
+
+    if (hasTopic) {
+      if (!isNonEmptyString(topic)) {
+        return res.status(400).json({ error: "topic must not be blank" });
+      }
+      note.topic = topic.trim();
+    }
+
+    if (hasValue) {
+      if (!isNonEmptyString(value)) {
+        return res.status(400).json({ error: "value must not be blank" });
+      }
+      note.value = value.trim();
+    }
+
+    res.status(200).json(note);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Delete a note by ID
+app.delete("/notes/:id", (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: "Invalid note ID" });
+    }
+
+    const index = notes.findIndex((n) => n.id === id);
+    if (index === -1) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+
+    const [deleted] = notes.splice(index, 1);
+    res.status(200).json({ message: "Note deleted", note: deleted });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Unmatched routes -> 404
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
 });
 
-// Start the server
-const PORT = process.env.PORT || 3000;
+// JSON parse and unhandled error handler
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
+  console.error(err);
+  res.status(500).json({ error: "Internal server error" });
+});
+
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`Notes API running at http://localhost:${PORT}`);
+  console.log(`Group 4.A Note-Taking API running on http://localhost:${PORT}`);
 });
