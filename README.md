@@ -7,6 +7,8 @@ Expected Deliverables:
  - PowerPoint or Google Slides presentation explaining the project
  - Live demo (via localhost or deployment) during presentation week
 
+---
+
 # Setup guide for Group 4
 
 ### Github Project Link:
