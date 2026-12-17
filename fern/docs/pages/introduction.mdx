@@ -1,0 +1,47 @@
+---
+title: Introduction
+---
+
+# Group 4 Project Documentation: Notes API
+
+A REST API for creating, reading, updating and deleting notes. The collection contains 12 requests: the happy-path call for each operation plus negative tests for validation and error handling.
+
+Every route in this collection has been tested against a local server, and the results below are the responses actually received.
+
+## Base URL
+
+Uses the collection variable `{{baseUrl}}`, set to `http://localhost:3002` by default. When deploying later, update only `baseUrl` in the **Variables** tab. Start the server before running the collection.
+
+## Data model
+
+A note is a JSON object:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | Assigned by the server on creation |
+| `subject` | string | Title of the note |
+| `text` | string | Body of the note |
+
+## Endpoints
+
+| Request | Method | Path | Success response |
+| --- | --- | --- | --- |
+| Root (Health Check) | GET | `/` | 200, plain text |
+| Get All Notes | GET | `/notes/` | 200, array of notes |
+| Create Note | POST | `/notes/` | 201, created note |
+| Get Note | GET | `/notes/:id` | 200, note |
+| Update Note | PATCH | `/notes/:id` | 200, updated note |
+| Delete Note | DELETE | `/notes/:id` | 200, message |
+
+## Error responses
+
+Errors return JSON of the form `{"message": "..."}`.
+
+| Request | Scenario | Status | Message |
+| --- | --- | --- | --- |
+| Create Note - Invalid Body | `subject` or `text` missing | 400 | Both subject and text fields are required |
+| Get Note - Invalid ID | ID is not a valid number (e.g. `"2"` with quotes) | 400 | Invalid note ID |
+| Get Note - Not Found | ID does not exist (e.g. 1000) | 404 | Note not found |
+| Update Note- Invalid ID | ID is not a valid number | 400 | Invalid note ID |
+| Update Note - Empty Body | Body is `{}` | 400 | Either subject or text field is required |
+| Delete Note - Not Found | ID does not exist (e.g. 299) | 404 | Note not found |

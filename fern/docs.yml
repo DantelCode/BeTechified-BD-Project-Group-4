@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://schema.buildwithfern.dev/docs-yml.json
+
+instances:
+  - url: dantel.docs.buildwithfern.com
+title: dantel | Documentation
+layout:
+  searchbar-placement: sidebar
+  page-width: full
+navigation:
+  - api: Group 4 Project Documentation
+    slug: group-4-project-documentation
+    api-name: collection
+    layout:
+      - page: Introduction
+        path: docs/pages/introduction.mdx
+  - api: Group 4 Project Documentation Postman Collection
+    slug: group-4-project-documentation-postman-collection
+    api-name: group-4-project-documentation-postman-collection
+colors:
+  accent-primary:
+    light: "#008700"
+    dark: "#FFFFFF"
+  background:
+    light: "#FFFFFF"
+    dark: "#111113"
+  card-background:
+    dark: "#1a1a1c"
+    light: "#FFFFFF"
+  border:
+    light: "#E5E7EB"
+    dark: "#222325"
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+  body: canvas
+  tabs: bubble
+  sidebar: minimal
+logo:
+  dark: docs/assets/logo-dark.svg
+  light: docs/assets/logo.svg
+  height: 20
+favicon: docs/assets/favicon.svg
+css:
+  - styles.css
+  - docs/assets/onboarding-theme.css
+typography:
+  headingsFont:
+    name: Space Grotesk
+  bodyFont:
+    name: Outfit
