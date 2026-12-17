@@ -4,6 +4,6 @@ A Note-Taking  API that allows users to create, retrieve, update, and delete tex
 
 ## Group Participants
 
--
+- Ezekwenna Chukwunonso
 -
 -
