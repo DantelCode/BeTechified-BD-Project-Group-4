@@ -145,8 +145,8 @@ const PORT = process.env.PORT || 3002;
 
 app.listen(PORT, () => {
   if (!process.env.PORT) {
-    console.log("No .env file found; Running Note-Taking API at fallback port > http://localhost:3002");
+    console.log("No .env file found; Running Note-Taking API (Group 4.B) at fallback port > http://localhost:3002");
   } else {
-    console.log(`Note-Taking API is running at http://localhost:${PORT}`);
+    console.log(`Note-Taking API (Group 4.B) is running at http://localhost:${PORT}`);
   }
 });

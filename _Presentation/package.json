@@ -1,0 +1,15 @@
+{
+  "name": "group-4-presentation-project",
+  "version": "1.0.0",
+  "description": "A Note-Taking  API that allows users to create, retrieve, update, and delete text notes.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
