@@ -1,45 +1,37 @@
 ---
-title: Note-API Doc
+title: Group 4 Notes API
 ---
 
-A REST API for creating, reading, updating and deleting notes. The collection contains 12 requests: the happy-path call for each operation plus negative tests for validation and error handling.
+A simple REST API for creating, reading, updating and deleting notes. A note has an `id`, a `subject` and a `text`.
 
-Every route in this collection has been tested against a local server, and the results below are the responses actually received.
-
-## Base URL
-
-Uses the collection variable `{{baseUrl}}`, set to `http://localhost:3002` by default. When deploying later, update only `baseUrl` in the **Variables** tab. Start the server before running the collection.
-
-## Data model
-
-A note is a JSON object:
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | integer | Assigned by the server on creation |
-| `subject` | string | Title of the note |
-| `text` | string | Body of the note |
+**Base URL:** the `{{baseUrl}}` variable is set to `localhost:3000`.
 
 ## Endpoints
 
-| Request | Method | Path | Success response |
-| --- | --- | --- | --- |
-| Root (Health Check) | GET | `/` | 200, plain text |
-| Get All Notes | GET | `/notes/` | 200, array of notes |
-| Create Note | POST | `/notes/` | 201, created note |
-| Get Note | GET | `/notes/:id` | 200, note |
-| Update Note | PATCH | `/notes/:id` | 200, updated note |
-| Delete Note | DELETE | `/notes/:id` | 200, message |
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Health check. Returns plain text: `Note-API for Group 4 is running` |
+| GET | `/notes/` | List all notes |
+| GET | `/notes/:id` | Get one note |
+| POST | `/notes/` | Create a note (`subject` and `text` required, non-empty strings) |
+| PATCH | `/notes/:id` | Update `subject`, `text` or both (at least one required, strings only) |
+| DELETE | `/notes/:id` | Delete a note |
 
-## Error responses
+## Status codes and error messages
 
-Errors return JSON of the form `{"message": "..."}`.
+- 200 OK: read, update or delete succeeded (delete returns `{"message": "Note deleted successfully"}`)
+- 201 Created: note created
+- 400 Bad Request:
+  - `Invalid note ID`: the ID is not a valid number
+  - `Both subject and text fields are required`: create with a missing field
+  - `Both subject and text fields must be strings`: create with a non-string value
+  - `Subject and text fields cannot be empty`: create with empty strings
+  - `Either subject or text field is required`: update with an empty body
+  - `Provided field(s) must be strings`: update with a non-string value
+- 404 Not Found: `Note not found`
 
-| Request | Scenario | Status | Message |
-| --- | --- | --- | --- |
-| Create Note - Invalid Body | `subject` or `text` missing | 400 | Both subject and text fields are required |
-| Get Note - Invalid ID | ID is not a valid number (e.g. `"2"` with quotes) | 400 | Invalid note ID |
-| Get Note - Not Found | ID does not exist (e.g. 1000) | 404 | Note not found |
-| Update Note- Invalid ID | ID is not a valid number | 400 | Invalid note ID |
-| Update Note - Empty Body | Body is `{}` | 400 | Either subject or text field is required |
-| Delete Note - Not Found | ID does not exist (e.g. 299) | 404 | Note not found |
+All error responses are JSON in the form `{"message": "..."}`.
+
+## Tests
+
+Every request has tests covering the status code and response. The collection contains 18 requests: happy paths plus negative cases (invalid ID, not found, missing fields, non-string values, empty values, empty body). Latest run: 18/18 requests and 36/36 tests passed. Run the collection in order, since the request order matters for the delete steps.
