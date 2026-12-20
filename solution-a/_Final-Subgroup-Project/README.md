@@ -4,5 +4,5 @@ A Note-Taking API that allows users to create, retrieve, update, and delete text
 
 ## Group Participants
 
+- Leslie Afedoh
 - Anthony
-- Leslie
