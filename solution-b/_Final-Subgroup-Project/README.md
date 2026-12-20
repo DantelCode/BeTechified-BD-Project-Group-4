@@ -5,5 +5,5 @@ A Note-Taking API that allows users to create, retrieve, update, and delete text
 ## Group Participants
 
 - Ezekwenna Chukwunonso
-- Deeno
-- Etornam
+- Zaharaddeen Muhammad
+- Etornam Yao Klu
